@@ -1,23 +1,42 @@
-require("dotenv").config()
-const express = require("express")
-const mongoose = require("mongoose")
-const cors = require("cors")
 
-const contactRouter = require("./routes/contact") // import contact route
+require("dotenv").config();
 
-const app = express()
+const express = require("express");
+const cors = require("cors");
 
-app.use(cors())
-app.use(express.json())
+// Import routes
+const contactRoute = require("./routes/contact");
 
+const app = express();
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("✅ MongoDB connected"))
-  .catch(err => console.error("❌ MongoDB error:", err))
+// Middleware
+app.use(cors({
+  origin: [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "https://my-portfolio-nine-gray-thibkp8i93.vercel.app"
+  ],
+  methods: ["GET", "POST"],
+  allowedHeaders: ["Content-Type"],
+}));
 
-// Use contact router
-app.use("/api/contact", contactRouter) // <-- THIS
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-app.listen(process.env.PORT || 5000, () => {
-  console.log("🚀 Server running on port 5000")
-})
+// Routes
+app.use("/api/contact", contactRoute);
+
+// Health check
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Portfolio backend is running!",
+  });
+});
+
+// Start server
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
